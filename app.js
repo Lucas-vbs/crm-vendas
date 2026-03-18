@@ -210,8 +210,39 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
             tbody.appendChild(tr);
         });
-    }
 
+        // Sum in Aberto per Vendor
+        const sumTbody = document.querySelector('#dashboard-vendor-sum-table tbody');
+        if (sumTbody) {
+            sumTbody.innerHTML = '';
+
+            const vendorSums = {};
+            filtered.filter(o => o.status === 'EM ABERTO').forEach(o => {
+                const v = o.vendedor || 'Desconhecido';
+                const valstr = o.valor || '0';
+                // Convert Brazilian format "1.234,50" -> 1234.50
+                const val = parseFloat(valstr.replace(/\./g, '').replace(',', '.')) || 0;
+                if (!vendorSums[v]) vendorSums[v] = 0;
+                vendorSums[v] += val;
+            });
+
+            const sortedVendors = Object.keys(vendorSums).sort((a, b) => vendorSums[b] - vendorSums[a]);
+
+            if (sortedVendors.length === 0) {
+                sumTbody.innerHTML = '<tr><td colspan="2" style="text-align:center; padding: 20px;">Nenhum valor em aberto.</td></tr>';
+            }
+
+            sortedVendors.forEach(v => {
+                const trAmount = document.createElement('tr');
+                const formatted = vendorSums[v].toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                trAmount.innerHTML = `
+                    <td>${v}</td>
+                    <td><strong style="color:var(--warning);">R$ ${formatted}</strong></td>
+                `;
+                sumTbody.appendChild(trAmount);
+            });
+        }
+    }
     vendorFilter.addEventListener('change', updateDashboard);
 
     function populateFilters() {
