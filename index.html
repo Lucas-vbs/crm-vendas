@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incomel CRM</title>
+    <meta name="description" content="Sistema de CRM Incomel para controle de orçamentos e vendas">
+    <link rel="stylesheet" href="./index.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-container">
+        <div class="login-box glass">
+            <h2 style="text-align:center; color:var(--primary); margin-bottom: 24px;">
+                <i class="fa-solid fa-chart-line"></i> INCOMEL CRM
+            </h2>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Usuário</label>
+                    <input type="text" id="login-user" placeholder="Digite seu usuário..." required>
+                </div>
+                <div class="form-group">
+                    <label>Senha</label>
+                    <input type="password" id="login-pass" placeholder="Digite sua senha..." required>
+                </div>
+                <button type="submit" class="btn-primary w-100" style="margin-top: 10px;">Entrar</button>
+            </form>
+            <div id="login-error" class="error-text" style="text-align:center; margin-top:15px; display:none;">Usuário
+                ou senha inválidos!</div>
+        </div>
+    </div>
+
+    <div id="app" style="display: none;">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fa-solid fa-chart-line"></i> INCOMEL CRM</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-view="dashboard"><i class="fa-solid fa-chart-pie"></i>
+                    Dashboards</button>
+                <button class="nav-btn" data-view="orcamentos"><i class="fa-solid fa-list-check"></i>
+                    Orçamentos</button>
+                <button class="nav-btn" data-view="upload"><i class="fa-solid fa-cloud-arrow-up"></i> Upload
+                    CSV</button>
+            </nav>
+            <div class="sidebar-footer">
+                <p>Gestão de Vendas</p>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div style="display:flex; align-items:center; gap: 15px;">
+                    <button id="logout-btn" class="btn-icon" title="Sair"><i class="fa-solid fa-power-off"></i></button>
+                    <h1 id="view-title">Dashboards</h1>
+                </div>
+                <div class="user-info">
+                    <div class="avatar" id="user-avatar">A</div>
+                    <span id="user-name-display">Admin</span>
+                </div>
+            </header>
+
+            <div class="view-container">
+
+                <!-- Dashboard View -->
+                <div id="view-dashboard" class="view active">
+                    <div class="filters">
+                        <label for="vendor-filter">Filtrar por Vendedor:</label>
+                        <select id="vendor-filter">
+                            <option value="all">Por vendedor</option>
+                        </select>
+                    </div>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card glass">
+                            <div class="kpi-icon"><i class="fa-solid fa-check-double"></i></div>
+                            <div class="kpi-info">
+                                <h3>Total de Vendas</h3>
+                                <p id="kpi-total-vendas">0</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card glass">
+                            <div class="kpi-icon"><i class="fa-solid fa-percent"></i></div>
+                            <div class="kpi-info">
+                                <h3>% Conversão (Fechados+Vendidos)</h3>
+                                <p id="kpi-conversao">0%</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card glass">
+                            <div class="kpi-icon"><i class="fa-solid fa-folder-open"></i></div>
+                            <div class="kpi-info">
+                                <h3>Orçamentos em Aberto</h3>
+                                <p id="kpi-abertos">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-panels">
+                        <div class="panel glass">
+                            <h2>Orçamentos em Aberto Recentes</h2>
+                            <div class="table-container">
+                                <table class="sleek-table" id="dashboard-open-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Nº Oç.</th>
+                                            <th>Parceiro</th>
+                                            <th>Vendedor</th>
+                                            <th>Valor</th>
+                                            <th>Ligar Em</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Injected by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Orçamentos View -->
+                <div id="view-orcamentos" class="view">
+                    <div class="actions-bar">
+                        <div class="search-box">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="search-orcamentos"
+                                placeholder="Buscar por parceiro ou nº orçamento...">
+                        </div>
+                        <div class="filters">
+                            <select id="vendor-filter-orcamentos">
+                                <option value="all">Por vendedor</option>
+                                <!-- Injected by JS -->
+                            </select>
+                            <select id="sort-filter">
+                                <option value="default">Ordem Padrão</option>
+                                <option value="valor-desc">Maior Valor</option>
+                                <option value="cliente-asc">Cliente (A-Z)</option>
+                            </select>
+                            <select id="status-filter">
+                                <option value="all">Todos os Status</option>
+                                <option value="EM ABERTO">Em Aberto</option>
+                                <option value="VENDIDO">Vendido</option>
+                                <option value="FECHADO">Fechado</option>
+                                <option value="COMPROU FORA">Comprou Fora</option>
+                                <option value="DESISTIU">Desistiu</option>
+                                <option value="LICITAÇÃO">Licitação</option>
+                                <option value="NAO RESPONDE">Não Responde</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container glass">
+                        <table class="sleek-table" id="orcamentos-table">
+                            <thead>
+                                <tr>
+                                    <th>Nº Oç.</th>
+                                    <th>Data</th>
+                                    <th>Parceiro</th>
+                                    <th>Valor (CPR)</th>
+                                    <th>Vendedor</th>
+                                    <th>Status</th>
+                                    <th>Ligar Em</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Upload View -->
+                <div id="view-upload" class="view">
+                    <div class="upload-container glass">
+                        <div class="upload-area" id="drop-zone">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <h2>Upload do CSV Diário</h2>
+                            <p>Arraste e solte o seu arquivo CSV aqui ou clique para selecionar</p>
+                            <input type="file" id="file-input" accept=".csv, .xls, .xlsx, .txt" hidden>
+                            <button class="btn-primary"
+                                onclick="document.getElementById('file-input').click()">Selecionar Arquivo CSV</button>
+                        </div>
+                        <div id="upload-status"></div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content glass">
+            <span class="close-btn">&times;</span>
+            <h2>Atualizar Orçamento <span id="modal-orcamento-id" style="color:var(--primary);"></span></h2>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="edit-status">
+                        <option value="EM ABERTO">Em Aberto</option>
+                        <option value="VENDIDO">Vendido</option>
+                        <option value="FECHADO">Fechado</option>
+                        <option value="COMPROU FORA">Comprou Fora</option>
+                        <option value="DESISTIU">Desistiu</option>
+                        <option value="LICITAÇÃO">Licitação</option>
+                        <option value="NAO RESPONDE">Não Responde</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ligar Em (Data)</label>
+                    <input type="text" id="edit-ligar-em" placeholder="Ex: 20/03/26">
+                </div>
+                <div class="form-group">
+                    <label>Observação Original</label>
+                    <textarea id="edit-obs" rows="3" disabled style="opacity: 0.7;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Progresso / Interação com o Cliente</label>
+                    <textarea id="edit-responso" rows="3"
+                        placeholder="Descreva a resposta do cliente ou atualizações sobre a negociação..."></textarea>
+                </div>
+                <button type="submit" class="btn-primary w-100" style="margin-top: 10px;">Salvar Alterações</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="./app.js"></script>
+</body>
+
+</html>
